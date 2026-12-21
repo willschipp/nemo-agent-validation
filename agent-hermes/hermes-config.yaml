@@ -1,0 +1,15 @@
+# hermes-config/config.yaml
+model:
+  default: claude-sonnet-4-5-20250929
+  provider: custom
+  base_url: https://agentrouter.org/v1
+  key_env: AGENTROUTER_API_KEY
+
+memory:
+  memory_enabled: true
+  user_profile_enabled: true
+  write_approval: false
+
+terminal:
+  backend: local
+  cwd: /sandbox

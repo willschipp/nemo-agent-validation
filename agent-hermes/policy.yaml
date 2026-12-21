@@ -1,0 +1,42 @@
+# policy.yaml
+version: 1
+
+# Locked at sandbox creation (requires sandbox recreation to change)
+filesystem_policy:
+  include_workdir: true # Grants read/write to /sandbox (and /sandbox/.hermes)
+  read_only:
+    - /opt/hermes       # Read-only access to the Hermes virtualenv and binaries
+    - /usr
+    - /lib
+    - /lib64
+    - /bin
+    - /sbin
+    - /etc
+    - /proc
+    - /dev/urandom
+  read_write:
+    - /tmp
+    - /dev/null
+
+landlock:
+  compatibility: best_effort
+
+# Numeric UID/GID matching the 'app' user in the Dockerfile
+process:
+  run_as_user: "1500"
+  run_as_group: "1500"
+
+# Hot-reloadable L7 network proxy rules (default-deny for everything else)
+network_policies:
+  inference_api:
+    name: "OpenRouter / LLM Inference API"
+    endpoints:
+      - host: openrouter.ai
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        access: read-write
+    binaries:
+      # Must match the exact Python binary inside Hermes's venv
+      - path: /opt/hermes/.venv/bin/python
+      - path: /opt/hermes/.venv/bin/python3

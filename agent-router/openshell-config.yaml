@@ -1,0 +1,11 @@
+id: agentrouter
+display_name: AgentRouter
+category: inference
+inference_capable: true
+credentials:
+  - name: agentrouter_key
+    env_vars: [AGENTROUTER_API_KEY]
+endpoints:
+  - host: agentrouter.org
+    port: 443
+    protocol: rest
