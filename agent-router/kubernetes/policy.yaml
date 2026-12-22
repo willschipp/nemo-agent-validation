@@ -1,42 +1,40 @@
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: EnvoyExtensionPolicy
 metadata:
-  name: switchyard-smart-router
-  namespace: envoy-gateway-system
+  name: switchyard-smart
+  namespace: envoy-ai-gateway-system
 spec:
   targetRefs:
     - group: gateway.networking.k8s.io
       kind: Gateway
-      name: agent-router-gateway
-  dynamicModules:
+      name: ai-gateway
+  dynamicModule:
     - name: switchyard
-      # Verify the exact module path inside your extension image (e.g., /extensions/switchyard/libswitchyard.so)
-      file:
-        path: /extensions/switchyard/libswitchyard.so
-      filters:
-        - name: switchyard
-          config:
-            decision_targets:
-              nemotron_decision:
-                format: system_one
-                model: nvidia/nemotron-3.5-decision-8b
-                cluster: integrate.api.nvidia.com:443
-                authority: integrate.api.nvidia.com
-                api_key:
-                  file: /var/run/secrets/switchyard/nvidia-api-key
-            virtual_models:
-              - name: smart
-                targets:
-                  strong: openai/gpt-4o
-                  weak: z-ai/glm-5.2
-                default_model: openai/gpt-4o
-                algorithm:
-                  type: llm_classifier
-                  mode: capability
-                  classifier_target: nemotron_decision
-                  strong_target: strong
-                  weak_target: weak
-                  base_threshold: 0.5
-                  threshold_step: 0.1
-                  classify_trigger: new_session
-                  message_hash_fallback: true
+      filterName: switchyard
+      config:
+        decision_targets:
+          nemotron_decision:
+            format: system_one
+            model: nvidia/nemotron-3.5-decision-8b
+            cluster: integrate.api.nvidia.com:443
+            authority: integrate.api.nvidia.com
+            api_key:
+              file: /tmp/nvidia-api-key
+        virtual_models:
+          - name: smart
+            targets:
+              strong: nvidia/nemotron-3-nano-omni-30b-a3b-reasoning
+              weak: thinkingmachines/inkling-2-small
+            default_model: nvidia/nemotron-3-nano-omni-30b-a3b-reasoning
+            algorithm:
+              type: llm_classifier
+              mode: capability
+              classifier_target: nemotron_decision
+              strong_target: strong
+              weak_target: weak
+              base_threshold: 0.5
+              threshold_step: 0.1
+              classify_trigger: new_session
+              message_hash_fallback: true
+        model_header: x-switchyard-selected-model
+        clear_route_cache: true

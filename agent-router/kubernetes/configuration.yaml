@@ -1,0 +1,95 @@
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyExtensionPolicy
+metadata:
+  name: switchyard-smart
+  namespace: envoy-ai-gateway-system
+spec:
+  targetRef:
+    group: gateway.networking.k8s.io
+    kind: Gateway
+    name: ai-gateway
+  extensionRef:
+    group: built-on-envoy.tetrate.io
+    kind: Extension
+    name: switchyard
+  config:
+    decision_targets:
+      nemotron_decision:
+        format: system_one
+        model: nvidia/nemotron-3.5-decision-8b
+        cluster: integrate.api.nvidia.com:443
+        authority: integrate.api.nvidia.com
+        api_key:
+          file: /tmp/nvidia-api-key
+    virtual_models:
+      - name: smart
+        targets:
+          strong: nvidia/nemotron-3-nano-omni-30b-a3b-reasoning
+          weak: thinkingmachines/inkling-2-small
+        default_model: nvidia/nemotron-3-nano-omni-30b-a3b-reasoning
+        algorithm:
+          type: llm_classifier
+          mode: capability
+          classifier_target: nemotron_decision
+          strong_target: strong
+          weak_target: weak
+          base_threshold: 0.5
+          threshold_step: 0.1
+          classify_trigger: new_session
+          message_hash_fallback: true
+    model_header: x-switchyard-selected-model
+    clear_route_cache: true
+---
+apiVersion: aigateway.envoyproxy.io/v1alpha1
+kind: AIServiceBackend
+metadata:
+  name: nvidia-strong-backend
+  namespace: envoy-ai-gateway-system
+spec:
+  schema:
+    name: OpenAI
+---
+apiVersion: aigateway.envoyproxy.io/v1alpha1
+kind: AIServiceBackend
+metadata:
+  name: inkling-weak-backend
+  namespace: envoy-ai-gateway-system
+spec:
+  schema:
+    name: OpenAI
+---
+apiVersion: aigateway.envoyproxy.io/v1alpha1
+kind: AIGatewayRoute
+metadata:
+  name: smart-targets-route
+  namespace: envoy-ai-gateway-system
+spec:
+  parentRefs:
+    - name: ai-gateway
+      kind: Gateway
+  rules:
+    - matches:
+        - headers:
+            - type: Exact
+              name: x-ai-eg-model
+              value: nvidia/nemotron-3-nano-omni-30b-a3b-reasoning
+      backendRefs:
+        - name: nvidia-strong-backend
+          weight: 1
+    - matches:
+        - headers:
+            - type: Exact
+              name: x-ai-eg-model
+              value: thinkingmachines/inkling-2-small
+      backendRefs:
+        - name: inkling-weak-backend
+          weight: 1
+    - matches:
+        - headers:
+            - type: Exact
+              name: x-ai-eg-model
+              value: smart
+      backendRefs:
+        - name: nvidia-strong-backend
+          weight: 1

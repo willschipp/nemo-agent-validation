@@ -1,0 +1,34 @@
+apiVersion: aigateway.envoyproxy.io/v1alpha1
+kind: AIGatewayRoute
+metadata:
+  name: smart-targets-route
+  namespace: envoy-ai-gateway-system
+spec:
+  parentRefs:
+    - name: ai-gateway
+      kind: Gateway
+  rules:
+    - matches:
+        - headers:
+            - type: Exact
+              name: x-ai-eg-model
+              value: nvidia/nemotron-3-nano-omni-30b-a3b-reasoning
+      backendRefs:
+        - name: nvidia-strong-backend
+          weight: 1
+    - matches:
+        - headers:
+            - type: Exact
+              name: x-ai-eg-model
+              value: thinkingmachines/inkling-2-small
+      backendRefs:
+        - name: inkling-weak-backend
+          weight: 1
+    - matches:
+        - headers:
+            - type: Exact
+              name: x-ai-eg-model
+              value: smart
+      backendRefs:
+        - name: nvidia-strong-backend
+          weight: 1

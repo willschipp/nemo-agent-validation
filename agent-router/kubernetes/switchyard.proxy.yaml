@@ -1,0 +1,33 @@
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyProxy
+metadata:
+  name: switchyard-envoy-proxy
+  namespace: envoy-ai-gateway-system
+spec:
+  dynamicModules:
+    - name: switchyard
+      source:
+        type: Local
+        local:
+          path: /libswitchyard.so
+  filterOrder:
+    - name: envoy.filters.http.dynamic_modules
+      before: envoy.filters.http.ext_proc
+  provider:
+    type: Kubernetes
+    kubernetes:
+      envoyDeployment:
+        pod:
+          volumes:
+            - name: nvidia-key-vol
+              secret:
+                secretName: nvidia-api-key
+                items:
+                  - key: api-key
+                    path: nvidia-api-key
+        container:
+          volumeMounts:
+            - name: nvidia-key-vol
+              mountPath: /tmp/nvidia-api-key
+              subPath: nvidia-api-key
+              readOnly: true

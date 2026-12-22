@@ -1,0 +1,13 @@
+[workspace]
+resolver = "2"
+members = [
+    "extensions/dns-gateway",
+    "extensions/header-case",
+    "extensions/ip-restriction",
+    "extensions/switchyard",
+]
+
+[workspace.package]
+edition = "2021"
+license = "Apache-2.0"
+repository = "https://github.com/tetratelabs/built-on-envoy"

@@ -1,0 +1,39 @@
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: Backend
+metadata:
+  name: nvidia-api-backend
+  namespace: envoy-ai-gateway-system
+spec:
+  endpoints:
+    - fqdn:
+        hostname: integrate.api.nvidia.com
+        port: 443
+---
+apiVersion: aigateway.envoyproxy.io/v1beta1
+kind: AIServiceBackend
+metadata:
+  name: nvidia-strong-backend
+  namespace: envoy-ai-gateway-system
+spec:
+  schema:
+    name: OpenAI
+  backendRef:
+    group: gateway.envoyproxy.io
+    kind: Backend
+    name: nvidia-api-backend
+  # Optional: attach auth via BackendSecurityPolicy if your Agent Router version supports it
+  # backendSecurityPolicyRef:
+  #   name: nvidia-backend-auth
+---
+apiVersion: aigateway.envoyproxy.io/v1beta1
+kind: AIServiceBackend
+metadata:
+  name: inkling-weak-backend
+  namespace: envoy-ai-gateway-system
+spec:
+  schema:
+    name: OpenAI
+  backendRef:
+    group: gateway.envoyproxy.io
+    kind: Backend
+    name: nvidia-api-backend
