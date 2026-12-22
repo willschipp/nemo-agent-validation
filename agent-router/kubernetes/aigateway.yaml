@@ -1,0 +1,25 @@
+apiVersion: aigateway.envoyproxy.io/v1alpha1
+kind: AIGatewayRoute
+metadata:
+  name: openrouter-smart-route
+  namespace: envoy-gateway-system
+spec:
+  parentRefs:
+    - name: agent-router-gateway
+  rules:
+    - matches:
+        - headers:
+            - type: Exact
+              name: x-model
+              value: openai/gpt-4o
+      backendRefs:
+        - name: openrouter-gpt-4o
+          weight: 1
+    - matches:
+        - headers:
+            - type: Exact
+              name: x-model
+              value: z-ai/glm-5.2
+      backendRefs:
+        - name: openrouter-glm-5-2
+          weight: 1

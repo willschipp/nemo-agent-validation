@@ -1,0 +1,52 @@
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyProxy
+metadata:
+  name: agent-router-switchyard
+  namespace: envoy-gateway-system
+spec:
+  filterOrder:
+    - name: envoy.filters.http.dynamic_modules
+      before: envoy.filters.http.ext_proc
+  provider:
+    type: Kubernetes
+    kubernetes:
+      envoyDeployment:
+        pod:
+          volumes:
+            - name: switchyard-ext
+              image:
+                # Replace with the exact Built On Envoy switchyard OCI image & tag
+                reference: ghcr.io/tetratelabs/built-on-envoy/switchyard:latest
+                pullPolicy: IfNotPresent
+            - name: nvidia-decision-key
+              secret:
+                secretName: nvidia-decision-key
+                items:
+                  - key: api-key
+                    path: nvidia-api-key
+          containers:
+            - name: envoy
+              volumeMounts:
+                - name: switchyard-ext
+                  mountPath: /extensions/switchyard
+                  readOnly: true
+                - name: nvidia-decision-key
+                  mountPath: /var/run/secrets/switchyard
+                  readOnly: true
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: agent-router-gateway
+  namespace: envoy-gateway-system
+spec:
+  gatewayClassName: envoy-gateway
+  infrastructure:
+    parametersRef:
+      group: gateway.envoyproxy.io
+      kind: EnvoyProxy
+      name: agent-router-switchyard
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 8080

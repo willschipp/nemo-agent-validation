@@ -12,6 +12,7 @@ WORKDIR /sandbox
 
 # Bake config.yaml and custom skills into /sandbox/.hermes
 COPY --chown=app:app hermes-config/ /sandbox/.hermes/
+# COPY --chown=app:app skills/ /sandbox/.hermes/
 
 EXPOSE 8080
 
