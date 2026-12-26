@@ -1,0 +1,9 @@
+{
+  "model": "smart",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Which number is larger, 9.11 or 9.8?"
+    }
+  ]
+}

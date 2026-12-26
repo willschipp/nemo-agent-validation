@@ -36,7 +36,7 @@ cat > payload.json <<JSON
 JSON
 
 
-curl http://localhost:10000/anything/v1/chat/completions \
+curl http://localhost:10000/v1/chat/completions \
   -H "Content-Type: application/json" \
   -H "$accept_header" \
   -d @payload.json

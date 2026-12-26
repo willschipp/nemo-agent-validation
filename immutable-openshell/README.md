@@ -53,3 +53,41 @@
     openshell gateway list
     openshell status
     ```
+
+
+- Profile
+    ```sh
+    openshell profile lint -f provider.yaml
+    openshell profile import -f provider.yaml
+    # export key AIGW_API_KEY=blah
+    openshell provider create --name aigw --type aigw --from-existing
+    ```
+
+
+- Local TLS
+    ```sh
+    mkdir -p ~/.local/state/openshell/tls
+    openssl req -x509 -newkey rsa:2048 -nodes \
+    -keyout ~/.local/state/openshell/tls/key.pem \
+    -out ~/.local/state/openshell/tls/cert.pem \
+    -days 365 -subj "/CN=localhost" \
+    -addext "subjectAltName=DNS:localhost,IP:127.0.0.1"
+
+    cp ~/.local/state/openshell/tls/cert.pem ~/.local/state/openshell/tls/ca.pem
+
+    ```
+    
+    Edit `gateway.toml` to add the `ca.pem` under `[openshell.gateway]`
+
+    ```sh
+    openshell-gateway \
+    --tls-cert ~/.local/state/openshell/tls/cert.pem \
+    --tls-key ~/.local/state/openshell/tls/key.pem
+    ```
+
+- Local Homebrew
+    ```sh
+    openshell-gateway \
+    --tls-cert ~/.local/state/openshell/homebrew/tls/server/tls.crt \ 
+    --tls-key ~/.local/state/openshell/homebrew/tls/server/tls.key 
+    ```

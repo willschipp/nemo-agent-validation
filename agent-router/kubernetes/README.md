@@ -14,3 +14,9 @@ kind create cluster --name dev-cluster
 
 # install helm
 ```
+
+
+## Testing
+
+```sh
+export GATEWAY_URL=$(kubectl get gateway/envoy-ai-gateway-basic -o jsonpath='{.status.addresses[0].value}')
