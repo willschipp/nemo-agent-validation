@@ -17,7 +17,7 @@ volumes:
 - pgdata:/var/lib/postgresql/data
 ```
 
-### Redis
+### (Optional) Redis 
 
 ```sh
 redis:8.2
